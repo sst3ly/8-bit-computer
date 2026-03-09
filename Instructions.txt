@@ -1,0 +1,135 @@
+8-bit computer with 16-bit instruction set
+
+Instructions:
+
+AAAA-BBBB-CCCC-DDDD
+1234-1234-1234-1234
+
+A - instruction type
+B - data
+C - data
+D - data
+
+0000 - no-op
+0001 - write data[C1-D4] to register reg[B1-B3]
+0010 - write data from reg[B1-B3] to ram_addr[C1-D4]
+0011 - write data to reg[B1-B3] from ram_addr[C1-D4]
+0100 - ALU operation[B1-B3] on [B4-C2] and [C3-D1]* outputted to [D2-D4]
+0101 - jump to program operation[B1-C4]
+0110 - jump to program operation[reg[B1-B3]]
+0111 - jump to program operation[B1-C4] if reg[D1-D3] is equal to 0
+1000 - jump to program operation[reg[B1-B3]] if reg[C1-C3] is equal to 0
+1001 - Compare reg[B3-C1] and reg[C2-C4] with comparison[B1-B2] and output to reg[D1-D3] 
+1010 - 
+1011 - 
+1100 - Logical Operation [B1-B2] between reg[B3-C1] and reg[C2-C4] and outputs to reg[D1-D3]
+1101 - 
+1110 - 
+1111 - halt
+
+*If doing a shift operation, the first three digits of that register will be used
+
+
+implemented: 0000, 0001, 0010, 0011, 0100, 0101, 0110, 0111, 1000, 
+not implemented: 1001, 1100
+
+
+
+Registers:
+
+4 registers, high/low each, 3 bits to identify
+
+register   Ah   Al   Bh   Bl   Ch   Cl   Dh   Dl 
+ID bits    000  001  010  011  100  101  110  111
+
+Bitwise Operations:
+00 - AND
+01 - OR
+10 - XOR
+11 - NOT (ignores reg2)
+
+Comparison Operations:
+00 - greater
+01 - less
+10 - equal
+11 - not equal
+
+ALU Operations:
+000 - Add
+001 - Subtract
+010 - Multiply
+011 - Divide
+100 - Negate
+101 - Shift
+110 - Random Number
+111 - 
+
+Test Programs
+
+Basic Capability Test:
+	0001-0000-0000-0011 = 1003
+	0010-0000-0000-0000 = 2000
+	0001-0100-0000-0001 = 1401
+	0100-0000-0001-0001 = 4011
+	0100-0010-0001-0100 = 4214
+	0101-0000-0000-0000 = 5000
+	expect:
+	ah=3,al=4,bh=1,bl=0,ch=2,cl=0,dh=0,dl=0, program jumps to first instruction
+
+Infinite Jumping Loop:
+	0001-0000-0000-0001 = 1001
+	0100-0000-0000-1001 = 4009
+	0101-0000-0000-0000 = 5010
+	expect:
+	ah=1,al increments by 1 each loop,loop never ends
+
+Test Reg Jump Branching:
+	0001-0000-0000-0001 = 1001
+	0001-0010-0000-0101 = 1205
+	1000-0010-0000-0000 = 8200
+	1111-0000-0000-0000 = f000
+	expect: halts unless 1001 gets changed to 1000, then skips halt and continues forever
+
+Countdown test:
+	0001-0000-0000-0001 = 1001
+	0001-0010-0001-0000 = 1210
+	0111-0000-0101-0010 = 7052
+	0100-0010-0100-0001 = 4241
+	0101-0000-0010-0000 = 5020
+	1111-0000-0000-0000 = f000
+
+Registers and RAM:
+	0001-0000-0000-0000 = 1000
+	0001-0010-0000-0001 = 1201
+	0001-0100-0000-0010 = 1402
+	0001-0110-0000-0011 = 1603
+	0001-1000-0000-0100 = 1804
+	0001-1010-0000-0101 = 1A05
+	0001-1100-0000-0110 = 1C06
+	0001-1110-0000-0111 = 1E07
+
+	0010-0000-0000-0000 = 2000
+	0011-0010-0000-0000 = 3200
+	0010-1000-0000-0000 = 2800
+
+Basic Jump:
+	0101-0000-0000-0000 = 5000
+
+Basic Jump(using REG data):
+	0001-0000-0000-0001 = 1001
+	0110-0000-0000-0000 = 6000
+
+ALU addition test:
+	0001-0000-0000-0011 = 1003
+	0001-0010-0000-0011 = 1203
+	0100-0000-0000-1010 = 400A
+	expect:
+	A=3,B=3,C=6
+
+ALU all operation test:
+	0001-0000-0000-0011 = 1003
+	0100-0000-0000-1001 = 4009
+	0001-0100-0000-0001 = 1401
+	0100-0010-0000-1011 = 420B
+	expect:
+	A=3,B=3,C=1,D=2
